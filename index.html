@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رێبەرێ گەشتیاری یێ کوردستانێ</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; margin: 0; background: #f4f6f8; color: #1f2937; }
+    header { background: #0f766e; color: #fff; padding: 16px; text-align: center; }
+    .lang-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
+    .lang-btn { width: auto; padding: 6px 14px; font-size: 13px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 6px; cursor: pointer; margin: 0; }
+    .lang-btn.active { background: #fff; color: #0f766e; font-weight: bold; }
+    .wrap { max-width: 680px; margin: 16px auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    label { display: block; font-weight: bold; margin-top: 8px; }
+    select, button { width: 100%; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 15px; box-sizing: border-box; }
+    button { background: #0f766e; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    pre { white-space: pre-wrap; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-family: inherit; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #e6fffa; color: #0f766e; font-size: 13px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="lang-bar">
+      <button class="lang-btn active" onclick="setLang('ku')">کوردی</button>
+      <button class="lang-btn" onclick="setLang('ar')">عربي</button>
+      <button class="lang-btn" onclick="setLang('en')">English</button>
+    </div>
+    <h2 id="title">رێبەرێ گەشتیاری یێ کوردستانێ</h2>
+    <span id="dayNightBadge" class="badge">...</span>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <label id="lblArea">دەڤەر</label>
+      <select id="area"></select>
+
+      <label id="lblDays">ژمارا رۆژان</label>
+      <select id="days"></select>
+
+      <label id="lblSeason">وەرز</label>
+      <select id="season"></select>
+
+      <button id="btnBuild" onclick="buildPlan()">چێکرنا پیلانێ</button>
+    </div>
+
+    <div class="card">
+      <strong id="lblOutput">پیلانا ئامادە (بۆ واتسئاپی):</strong>
+      <pre id="output"></pre>
+      <button id="btnCopy" onclick="copyPlan()">کۆپی بکە</button>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      ku: {
+        dir: 'rtl',
+        title: 'رێبەرێ گەشتیاری یێ کوردستانێ',
+        lblArea: 'دەڤەر',
+        lblDays: 'ژمارا رۆژان',
+        lblSeason: 'وەرز',
+        btnBuild: 'چێکرنا پیلانێ',
+        lblOutput: 'پیلانا ئامادە (بۆ واتسئاپی):',
+        btnCopy: 'کۆپی بکە',
+        copied: 'هاتە کۆپیکرن!',
+        day: 'نوکە ل سەر دەمژمێرا مۆبایلێ: رۆژە',
+        night: 'نوکە ل سەر دەمژمێرا مۆبایلێ: شەوە / هەتاڤ نینە',
+        areas: ['دهۆک', 'ئامێدیێ', 'زاخۆ', 'ئاکرێ', 'هەولێر', 'سۆران و رواندز', 'سلێمانی', 'هەڵەبجە و هەورامان', 'مێرگەتیێ'],
+        seasons: ['زڤستان', 'بەهار', 'هاڤین', 'پایز'],
+        dayUnit: 'رۆژ',
+        planHeader: 'پیلانا گەشتا',
+        duration: 'ماوە',
+        seasonLabel: 'وەرز',
+        noteLabel: 'تێبینی',
+        noteDay: 'پیلان بۆ گەڕیانێ گونجایە.',
+        noteNight: 'ژبەر کو شەوە، پشکنینا رێک و هۆتێلێ بۆ سپێدێ بکە.',
+        costNote: 'تێچوو: تەخمینی ب دیناری.'
+      },
+      ar: {
+        dir: 'rtl',
+        title: 'دليل كوردستان السياحي',
+        lblArea: 'المنطقة',
+        lblDays: 'عدد الأيام',
+        lblSeason: 'الموسم',
+        btnBuild: 'إنشاء الخطة',
+        lblOutput: 'الخطة الجاهزة (للواتساب):',
+        btnCopy: 'نسخ الخطة',
+        copied: 'تم النسخ!',
+        day: 'الوقت حسب الجهاز: نهار',
+        night: 'الوقت حسب الجهاز: ليل',
+        areas: ['دهوك', 'العمادية', 'زاخو', 'عقرة', 'أربيل', 'سوران ورواندز', 'السليمانية', 'حلبجة وهورمان', 'ميركوتي'],
+        seasons: ['شتاء', 'ربيع', 'صيف', 'خريف'],
+        dayUnit: 'أيام',
+        planHeader: 'خطة رحلة',
+        duration: 'المدة',
+        seasonLabel: 'الموسم',
+        noteLabel: 'ملاحظة',
+        noteDay: 'الوقت مناسب للتجوال والاستكشاف.',
+        noteNight: 'نظراً لأن الوقت ليل، يرجى تأكيد الطرق والفنادق للصباح.',
+        costNote: 'التكلفة: تقديرية بالدينار العراقي.'
+      },
+      en: {
+        dir: 'ltr',
+        title: 'Kurdistan Tourism Guide',
+        lblArea: 'Destination',
+        lblDays: 'Number of Days',
+        lblSeason: 'Season',
+        btnBuild: 'Generate Plan',
+        lblOutput: 'Ready Plan (for WhatsApp):',
+        btnCopy: 'Copy Plan',
+        copied: 'Copied!',
+        day: 'Local Device Time: Daytime',
+        night: 'Local Device Time: Nighttime',
+        areas: ['Duhok', 'Amedi', 'Zakho', 'Akre', 'Erbil', 'Soran & Rawanduz', 'Sulaymaniyah', 'Halabja & Hawraman', 'Mergat'],
+        seasons: ['Winter', 'Spring', 'Summer', 'Autumn'],
+        dayUnit: 'Days',
+        planHeader: 'Trip Plan:',
+        duration: 'Duration',
+        seasonLabel: 'Season',
+        noteLabel: 'Note',
+        noteDay: 'Good time for sightseeing and outdoor trips.',
+        noteNight: 'Since it is night, please confirm roads and hotels for the morning.',
+        costNote: 'Cost: Estimated in IQD.'
+      }
+    };
+
+    let currentLang = 'ku';
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.title = t.title;
+
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+      const btnIndex = lang === 'ku' ? 0 : lang === 'ar' ? 1 : 2;
+      document.querySelectorAll('.lang-btn')[btnIndex].classList.add('active');
+
+      document.getElementById('title').textContent = t.title;
+      document.getElementById('lblArea').textContent = t.lblArea;
+      document.getElementById('lblDays').textContent = t.lblDays;
+      document.getElementById('lblSeason').textContent = t.lblSeason;
+      document.getElementById('btnBuild').textContent = t.btnBuild;
+      document.getElementById('lblOutput').textContent = t.lblOutput;
+      document.getElementById('btnCopy').textContent = t.btnCopy;
+
+      const areaSel = document.getElementById('area');
+      const prevArea = areaSel.selectedIndex >= 0 ? areaSel.selectedIndex : 0;
+      areaSel.innerHTML = t.areas.map(a => `<option>${a}</option>`).join('');
+      areaSel.selectedIndex = prevArea;
+
+      const daysSel = document.getElementById('days');
+      const prevDays = daysSel.value || '2';
+      daysSel.innerHTML = [1, 2, 3, 5].map(d => `<option value="${d}">${d} ${t.dayUnit}</option>`).join('');
+      daysSel.value = prevDays;
+
+      const seasonSel = document.getElementById('season');
+      const prevSeason = seasonSel.selectedIndex >= 0 ? seasonSel.selectedIndex : 0;
+      seasonSel.innerHTML = t.seasons.map(s => `<option>${s}</option>`).join('');
+      seasonSel.selectedIndex = prevSeason;
+
+      updateDayNight();
+      buildPlan();
+    }
+
+    function updateDayNight() {
+      const t = i18n[currentLang];
+      const h = new Date().getHours();
+      const isDay = h >= 6 && h < 18;
+      document.getElementById('dayNightBadge').textContent = isDay ? t.day : t.night;
+    }
+
+    function buildPlan() {
+      const t = i18n[currentLang];
+      const area = document.getElementById('area').value;
+      const days = document.getElementById('days').value;
+      const season = document.getElementById('season').value;
+      const h = new Date().getHours();
+      const timeNote = (h >= 6 && h < 18) ? t.noteDay : t.noteNight;
+      const text = `${t.planHeader} ${area}\n${t.duration}: ${days} ${t.dayUnit}\n${t.seasonLabel}: ${season}\n${t.noteLabel}: ${timeNote}\n${t.costNote}`;
+      document.getElementById('output').textContent = text;
+    }
+
+    function copyPlan() {
+      const text = document.getElementById('output').textContent;
+      navigator.clipboard.writeText(text);
+      alert(i18n[currentLang].copied);
+    }
+
+    setLang('ku');
+  </script>
+</body>
+</html>
